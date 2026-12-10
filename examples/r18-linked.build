@@ -1,0 +1,11 @@
+# Lineboard | R18.1 passenger display data image
+# The fallback path now points at the primary map.
+[search=.]
+[uid=0 gid=0]
+[type=dir] /etc/lineboard
+[type=dir] /usr/share/lineboard
+/etc/lineboard/stops.csv=stops.csv
+/usr/share/lineboard/map.pgm=map-r18.pgm
+/usr/share/lineboard/legend.pgm=legend.pgm
+[type=link] /usr/share/lineboard/fallback.pgm=/usr/share/lineboard/map.pgm
+[+optional] /etc/lineboard/depot.conf=depot.local

@@ -1,0 +1,30 @@
+# IFS Budget verification
+
+## Observed on Windows, December 10–11, 2026
+
+- The CLI read the five supplied payload files from disk. R17 measured 69,727 bytes, R18 measured 209,006 bytes, and the linked revision measured 106,591 bytes. The duplicate pair measured 102,415 bytes each. R18’s non-duplicate map enlargement was 36,864 bytes.
+- The Node suite passed all 37 tests. Coverage includes the actual fixture files, search order, scoped attributes, SHA-256 mismatches, optional versus required files, links, equal-length edits, unknown grammar, partial data, hexadecimal parsing, UTF-16 input, budget exit behavior and all seven evidence nodes with their six directed links.
+- The browser's saved map trace matched the checked-in JSON example. A separate Python implementation opened the two original source documents, checked their canonical SHA-256 identities and verbatim line 8, rehashed the original maps and recomputed 102,415 − 65,551 = +36,864 bytes. Eight independent verification tests passed. They include a same-length change to a real copied binary, tampered source lines, altered node roles, changed document bytes, a different path to byte-identical data and tampered arithmetic.
+- The graph's desktop branch highlighting, six rendered edges, keyboard navigation, seven-step text equivalent, Save trace download and responsive vertical mobile arrangement were checked in headless Windows Chromium. The graph and exported trace derive from the same evaluator output.
+- The published QNX SDP 8 dumpifs example was fetched directly from the QNX documentation and parsed by the production CLI. It produced eight named entries totaling 388,596 bytes, six structural rows, and a zero size delta against itself. The reported procnto size was 180,268 bytes at offset 0x7000. The transcript is fetched on demand. [QNX worked example](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/d/dumpifs.html)
+- Headless Chrome on Windows ran the desktop workflow, the 390-pixel mobile layout and the 3:2 capture viewport. The tests selected real files through browser inputs, compared locally generated buildfiles, opened both input modes, changed the budget, exercised a missing-image error, downloaded JSON, followed the codelab link, checked horizontal overflow, and observed zero HTTP requests between local artifact selection and export.
+- The controlled listing import test used authored text fixtures and two ordinary byte-count fixtures of 4,096 and 6,144 bytes. It verified that a 6,144-byte physical-file result can coexist with 32 named-entry bytes. That test does not claim the byte-count fixtures are valid QNX images.
+- The browser includes a 256 MiB per-file hashing limit and 4 MiB buildfile / 16 MiB listing limits. The CLI hashes regular host files incrementally. Source names outside the selected scope and unsupported directives produce diagnostics.
+
+## Reproduce
+
+```console
+node --test tests/engine.test.mjs
+python tests/test_verify_trace.py
+python tools/verify_trace.py examples/map-trace.json examples/r17.build examples/r18.build --root examples/payloads
+node cli.mjs build examples/r17.build examples/r18.build --root examples/payloads
+node cli.mjs build examples/r18.build examples/r18-linked.build --root examples/payloads
+python tools/verify_reference.py
+python tests/browser.py --screenshots submission/screenshots
+```
+
+The optional reference check needs network access to the official QNX documentation. Browser QA needs Python Playwright and desktop Chrome installed. The demo capture additionally uses imageio-ffmpeg and Playwright’s video recorder. None are runtime dependencies for the static browser reviewer.
+
+## Measurement boundary
+
+The project was run and captured on its intended Windows host. The original buildfiles represent data-only QNX 8 image inputs. No proprietary QNX SDK, target board or QEMU instance was used to compile or boot them. The codelab includes examples for users with a valid licensed installation of mkifs and dumpifs. For the named-entry parser, the official documentation example supplies the independently verified vendor output.

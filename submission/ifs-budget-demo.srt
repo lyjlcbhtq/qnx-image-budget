@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:05,932
+A passenger display exceeds its 160 KiB host-payload allowance. Select the map’s 36 KiB change.
+
+2
+00:00:05,932 --> 00:00:11,646
+The highlighted path starts at line 8. The inspector shows the actual buildfile declaration.
+
+3
+00:00:11,646 --> 00:00:16,663
+The next step resolves the included target. Both revisions use the same destination path.
+
+4
+00:00:16,663 --> 00:00:22,602
+The candidate file contains 102,415 bytes. Its SHA-256 fingerprint identifies the measured contents.
+
+5
+00:00:22,602 --> 00:00:28,889
+The two branches meet at the exact change: 102,415 minus 65,551 equals 36,864 bytes.
+
+6
+00:00:28,889 --> 00:00:36,035
+This is the separate Python verifier’s actual output. It reopens the saved trace and original files.
+
+7
+00:00:36,035 --> 00:00:41,700
+The fallback has the same digest as the main map. It adds a second 102,415-byte payload.
+
+8
+00:00:41,700 --> 00:00:47,081
+The repaired candidate uses a QNX symbolic link. Its regular payload is now 104.1 KiB.
+
+9
+00:00:47,081 --> 00:00:52,656
+Line 10 preserves the fallback path with a link. Dashed baseline steps mark its absence.
+
+10
+00:00:52,656 --> 00:00:58,147
+Open your own buildfiles and payload folder. The browser reads and hashes them locally.
+
+11
+00:00:58,147 --> 00:01:03,679
+Reloading the real files reproduces the same 204.1 KiB total and the same repeated content.
+
+12
+00:01:03,679 --> 00:01:09,654
+For post-build review, import dumpifs listings. Here both inputs are QNX’s published example.
+
+13
+00:01:09,654 --> 00:01:15,712
+The hexadecimal entry size converts to 180,268 bytes. A self-comparison shows the same listed size.
+
+14
+00:01:15,712 --> 00:01:21,110
+Every graph step also has a text equivalent. Listing sizes carry no content fingerprint.
+
+15
+00:01:21,110 --> 00:01:27,118
+The codelab includes the fixtures, the linked fix, and the commands to repeat the check on a licensed host.

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.ifs
+examples/*-listing.txt
+ifs-budget-report.json
+/ifs-trace-*.json

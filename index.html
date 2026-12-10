@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#172d27">
+  <title>IFS Budget · Image budget review</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="trace.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to review</a>
+  <header class="topbar"><div class="wrap nav"><a class="brand" href="./"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>IFS Budget</a><span class="nav-tag">QNX 8.0 host tool</span><nav><a href="tutorial.html">Codelab <span aria-hidden="true">↗</span></a><button class="primary" id="open-inputs"><span aria-hidden="true">+</span> Open files</button></nav></div></header>
+  <main id="main" class="wrap">
+    <section class="heading">
+      <div><div class="eyebrow"><span class="marker"></span><span id="case-kind">Built-in example</span></div><h1>Image budget review</h1><p id="project">Lineboard passenger display</p></div>
+      <div id="revisions" role="group" aria-label="Example candidate"><button id="candidate" aria-pressed="true">R18 candidate</button><button id="linked" aria-pressed="false">R18.1 linked</button></div>
+    </section>
+    <section class="overview" aria-label="Comparison overview">
+      <article class="budget">
+        <div class="card-top"><span class="eyebrow">Budget trace</span><span id="status" class="pill warm"></span></div>
+        <div class="fig"><strong id="amount"></strong><span id="metric"></span></div>
+        <div class="chart" aria-label="Compared measurement and budget">
+          <div class="plotrow"><b id="name-before"></b><div class="track"><i id="bar-before"></i><i class="threshold"></i></div><span id="value-before"></span></div>
+          <div class="plotrow"><b id="name-after"></b><div class="track"><i id="bar-after"></i><i class="threshold"></i></div><span id="value-after"></span></div>
+        </div>
+        <div class="foot-metrics"><span><i class="legend-line"></i> Budget <button id="edit-budget" title="Edit budget"></button></span><span id="headroom"></span></div>
+      </article>
+      <article class="fingerprint">
+        <div class="card-top"><span class="eyebrow">Content fingerprint</span><span class="hash-icon" aria-hidden="true">#</span></div>
+        <h2 id="finger-title"></h2><p id="finger-desc"></p><div class="digest" id="finger-hash"></div>
+        <button class="text-button" id="inspect"></button>
+      </article>
+    </section>
+    <section id="workspace" class="workspace" aria-label="Destination evidence">
+      <article class="ledger">
+        <div class="section-head"><div><div class="eyebrow">Target filesystem</div><h2>Destinations</h2></div><label class="visually-hidden" for="filter">Filter destinations</label><select id="filter"><option value="changed">Changes only</option><option value="all">All entries</option><option value="copies">Matched content</option></select></div>
+        <div class="rows-head"><span>Destination</span><span>Change</span></div><div id="rows"></div>
+      </article>
+      <article class="evidence" aria-labelledby="evidence-title">
+        <header class="trace-head"><div><div class="eyebrow">Evidence graph</div><h2 id="evidence-title">Selected destination</h2></div><button id="save-trace" type="button">Save trace ↓</button></header>
+        <p id="trace-path" class="detail-path"></p>
+        <div id="graph" class="trace-grid" role="group" aria-label="Interactive evidence path. Select a step to see its source."><svg id="trace-links" aria-hidden="true" focusable="false"></svg><div id="graph-nodes"></div></div>
+        <section id="active-fact" aria-live="polite" aria-label="Selected step"></section>
+        <details id="text-trace"><summary>Read the full path as text</summary><div id="detail"></div></details>
+      </article>
+    </section>
+    <section class="notes"><details id="diagnostics"><summary id="diagnostic-title"></summary><div id="notices"></div></details><button id="export">Export JSON ↓</button></section>
+    <footer><span>IFS Budget · Local artifact analysis</span><a href="tutorial.html#boundary">Measurement guide ↗</a></footer>
+  </main>
+  <dialog id="input-dialog" aria-labelledby="dialog-title"><form method="dialog" class="close-form"><button aria-label="Close" class="close">×</button></form><div class="eyebrow">Local files</div><h2 id="dialog-title">Open a comparison</h2><p class="muted">Files stay in this browser tab. Choose the same two revisions for every input.</p>
+    <div class="mode-toggle" role="group" aria-label="Input format"><button id="build-mode" aria-pressed="true">mkifs buildfiles</button><button id="listing-mode" aria-pressed="false">dumpifs listings</button></div>
+    <form id="input-form"><div class="upload-grid"><label><span id="label-b">Baseline buildfile</span><input type="file" id="before-file" required></label><label><span id="label-a">Candidate buildfile</span><input type="file" id="after-file" required></label></div>
+    <div id="source-inputs"><label>Payload root <small>Host files for both revisions</small><input type="file" id="folder" webkitdirectory multiple></label><details><summary>Candidate uses a different source folder</summary><label>Candidate payload root<input type="file" id="other-folder" webkitdirectory multiple></label></details></div>
+    <div id="image-inputs" hidden><p>Capture each default listing with <code>dumpifs your.ifs</code>. Optional matching image files let you budget their exact on-disk lengths.</p><div class="upload-grid"><label>Baseline image <small>Optional pair</small><input type="file" id="before-image"></label><label>Candidate image<input type="file" id="after-image"></label></div></div>
+    <label class="limit-label">Budget (KiB)<input id="import-budget" type="number" value="160" min="1" step="1" required></label><p id="file-error" class="error" role="alert"></p><button class="primary wide" id="load" type="submit">Compare local files →</button></form>
+    <button id="reset" class="text-button">Return to Lineboard example</button>
+  </dialog>
+  <dialog id="budget-dialog" aria-labelledby="budget-title"><form method="dialog" class="close-form"><button class="close" aria-label="Close">×</button></form><div class="eyebrow">Comparison settings</div><h2 id="budget-title">Set a byte budget</h2><p class="muted" id="budget-copy"></p><form id="budget-form"><label>Budget (KiB)<input id="budget-input" type="number" value="160" min="1" step="1" required></label><button class="primary wide">Apply budget</button></form></dialog>
+  <div role="status" aria-live="polite" id="announce" class="visually-hidden"></div>
+</body></html>

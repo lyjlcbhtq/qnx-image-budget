@@ -1,0 +1,11 @@
+# Lineboard | R18 passenger display data image
+# Run mkifs with examples/payloads as its current working directory.
+[search=.]
+[uid=0 gid=0]
+[type=dir] /etc/lineboard
+[type=dir] /usr/share/lineboard
+/etc/lineboard/stops.csv=stops.csv
+/usr/share/lineboard/map.pgm=map-r18.pgm
+/usr/share/lineboard/legend.pgm=legend.pgm
+/usr/share/lineboard/fallback.pgm=standby-r18.pgm
+[+optional] /etc/lineboard/depot.conf=depot.local

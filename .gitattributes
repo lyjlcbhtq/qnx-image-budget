@@ -1,0 +1,7 @@
+* text=auto
+*.build text eol=lf
+*.mjs text eol=lf
+*.csv text eol=lf
+*.pgm binary
+*.png binary
+*.mp4 binary

@@ -1,0 +1,114 @@
+{
+  "schema": "ifs-budget-trace/v1",
+  "mode": "build",
+  "target": "/usr/share/lineboard/map.pgm",
+  "nodes": [
+    {
+      "id": "before-line",
+      "side": "before",
+      "role": "line",
+      "support": "cited",
+      "document": {
+        "name": "r17.build",
+        "utf8Bytes": 368,
+        "utf8Sha256": "c34d79c5555e837a95e044cada37c61d383269be58b63e4f9dd538b98768c686"
+      },
+      "line": 8,
+      "literal": "/usr/share/lineboard/map.pgm=map-r17.pgm"
+    },
+    {
+      "id": "before-target",
+      "side": "before",
+      "role": "target",
+      "support": "cited",
+      "target": "/usr/share/lineboard/map.pgm",
+      "kind": "file",
+      "reason": "Measured host file"
+    },
+    {
+      "id": "before-file",
+      "side": "before",
+      "role": "file",
+      "support": "cited",
+      "basis": "host file",
+      "bytes": 65551,
+      "source": "map-r17.pgm",
+      "sha256": "847ff25114a78531088cf712688f1192de07f2bf12d5a400fab5db02615435ed"
+    },
+    {
+      "id": "after-line",
+      "side": "after",
+      "role": "line",
+      "support": "cited",
+      "document": {
+        "name": "r18.build",
+        "utf8Bytes": 418,
+        "utf8Sha256": "e1818f76db737f25f37ff8dbb86d4476c26b90fccec6b81f5c2bc682a233a83d"
+      },
+      "line": 8,
+      "literal": "/usr/share/lineboard/map.pgm=map-r18.pgm"
+    },
+    {
+      "id": "after-target",
+      "side": "after",
+      "role": "target",
+      "support": "cited",
+      "target": "/usr/share/lineboard/map.pgm",
+      "kind": "file",
+      "reason": "Measured host file"
+    },
+    {
+      "id": "after-file",
+      "side": "after",
+      "role": "file",
+      "support": "cited",
+      "basis": "host file",
+      "bytes": 102415,
+      "source": "map-r18.pgm",
+      "sha256": "facab0da82d8f1afd1300a9c71cf7a9a0aa859af35144b81b4bbcf7c3c17f8d2"
+    },
+    {
+      "id": "difference",
+      "side": "both",
+      "role": "difference",
+      "support": "cited",
+      "baselineBytes": 65551,
+      "candidateBytes": 102415,
+      "deltaBytes": 36864,
+      "change": "Resized",
+      "basis": "regular host payload per destination"
+    }
+  ],
+  "edges": [
+    {
+      "from": "before-line",
+      "to": "before-target",
+      "support": "cited"
+    },
+    {
+      "from": "before-target",
+      "to": "before-file",
+      "support": "cited"
+    },
+    {
+      "from": "before-file",
+      "to": "difference",
+      "support": "cited"
+    },
+    {
+      "from": "after-line",
+      "to": "after-target",
+      "support": "cited"
+    },
+    {
+      "from": "after-target",
+      "to": "after-file",
+      "support": "cited"
+    },
+    {
+      "from": "after-file",
+      "to": "difference",
+      "support": "cited"
+    }
+  ]
+}
