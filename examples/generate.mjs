@@ -45,4 +45,4 @@ const builds=Object.fromEntries(await Promise.all(names.map(async name=>[name,aw
 await writeFile(join(here,"demo.mjs"),`// Generated from the actual example files by node examples/generate.mjs.\nexport const builds = ${JSON.stringify(builds,null,2)};\nexport const inventory = ${JSON.stringify(inventory,null,2)};\n`);
 const [before,after]=await Promise.all(["r17","r18"].map(name=>inspectInput("build",builds[name],name+".build",resolve)));
 const trace=evidenceTrace(compare(before,after),"/usr/share/lineboard/map.pgm");
-await writeFile(join(here,"map-trace.json"),JSON.stringify(trace,null,2)+"\n");
+await writeFile(join(here,"map-trace.json"),JSON.stringify(trace,null,2));

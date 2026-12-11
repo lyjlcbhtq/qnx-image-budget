@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import html
+import re
 import subprocess
 import sys
 import time
@@ -129,11 +130,18 @@ def encode(raw,cues,end,scratch,output):
         subtitles.append(f"{index+1}\n{stamp(first,True)} --> {stamp(last,True)}\n{caption}\n")
         ass.append(f"Dialogue: 0,{stamp(first)},{stamp(last)},Caption,,0,0,0,,{caption}")
     (scratch/"captions.ass").write_text("\n".join(ass),encoding="utf-8")
-    (output/"ifs-budget-demo.srt").write_text("\n".join(subtitles),encoding="utf-8")
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-hide_banner","-loglevel","error","-y","-ss",f"{start:.3f}",
                     "-i",str(raw),"-t",f"{end-start:.3f}","-an","-vf","pad=1440:810:0:0:color=0x162e26,ass=captions.ass",
                     "-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p","-movflags","+faststart",
                     str(output/"ifs-budget-demo.mp4")],cwd=scratch,check=True)
+    info=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-hide_banner","-i",str(output/"ifs-budget-demo.mp4")],
+                        capture_output=True,text=True,errors="replace")
+    match=re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)",info.stderr)
+    if match:
+        h,m,s=match.groups()
+        actual=int(h)*3600+int(m)*60+float(s)
+        subtitles[-1]=subtitles[-1].replace(stamp(end-start,True),stamp(min(end-start,actual),True))
+    (output/"ifs-budget-demo.srt").write_text("\n".join(subtitles),encoding="utf-8")
     print(f"Actual browser recording: {end-start:.2f}s, 1440×810, {len(cues)} caption segments.")
 
 

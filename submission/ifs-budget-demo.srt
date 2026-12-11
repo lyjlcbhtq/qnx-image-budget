@@ -55,5 +55,5 @@ The hexadecimal entry size converts to 180,268 bytes. A self-comparison shows th
 Every graph step also has a text equivalent. Listing sizes carry no content fingerprint.
 
 15
-00:01:21,110 --> 00:01:27,118
+00:01:21,110 --> 00:01:26,800
 The codelab includes the fixtures, the linked fix, and the commands to repeat the check on a licensed host.

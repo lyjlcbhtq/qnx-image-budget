@@ -88,7 +88,7 @@ def desktop(browser, url, folder, scratch):
         page.locator("#save-trace").click()
     tracefile=scratch/"browser-trace.json"
     downloaded.value.save_as(tracefile)
-    assert json.loads(tracefile.read_text(encoding="utf8"))==json.loads((ROOT/"examples/map-trace.json").read_text(encoding="utf8"))
+    assert tracefile.read_bytes()==(ROOT/"examples/map-trace.json").read_bytes()
     verified=subprocess.run([sys.executable,"-B",str(ROOT/"tools/verify_trace.py"),str(tracefile),str(ROOT/"examples/r17.build"),
                              str(ROOT/"examples/r18.build"),"--root",str(ROOT/"examples/payloads")],check=True,capture_output=True,text=True)
     assert "delta +36864 bytes" in verified.stdout
