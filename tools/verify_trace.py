@@ -101,6 +101,37 @@ def resolved_source(root, record):
     return None
 
 
+def listing_inventory(lines):
+    """Read the offset, size and path columns in a plain dumpifs table."""
+    found, complete, started = {}, True, False
+    structural = re.compile(r"(?:\*\.boot|startup\.\*|Image-directory|Root-dirent|(?:Startup-header|Image-header)(?:\s.*)?)")
+    for number, raw in enumerate(lines, 1):
+        value = raw.strip()
+        if not started:
+            started = value.lower().split() == ["offset", "size", "name"]
+            continue
+        if not value or value.startswith("Checksums:"):
+            continue
+        columns = value.split(maxsplit=2)
+        if len(columns) != 3 or not all(re.fullmatch(r"[0-9a-fA-F]+|-+", col) for col in columns[:2]):
+            complete = False
+            continue
+        offset, size, name = columns
+        if structural.fullmatch(name):
+            continue
+        parts = [part for part in name.split("/") if part and part != "."]
+        if (not parts or ".." in parts or re.search(r"[\\$*?\x00-\x1f]|\s(?:->|=>)\s", name)
+                or "-" in offset or "-" in size):
+            complete = False
+            continue
+        path = "/" + "/".join(parts)
+        if path in found or max(int(offset, 16), int(size, 16)) > 2**53-1:
+            complete = False
+            continue
+        found[path] = (number, int(offset, 16), int(size, 16))
+    return found, started and complete and bool(found)
+
+
 def verify_side(mode,target,nodes,side,document,root):
     line,entry,measurement=[nodes[side+"-"+role] for role in ("line","target","file")]
     text=decode(document)
@@ -120,13 +151,17 @@ def verify_side(mode,target,nodes,side,document,root):
         require(measurement["bytes"] is None and measurement["basis"]=="unmeasured",side+" unmeasured evidence has a value")
         return None,False
     if mode=="listing":
+        rows, complete = listing_inventory(lines)
+        row = rows.get(target)
         if kind=="absent":
-            return 0,False
-        fields=re.fullmatch(r"\s*([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+(.+?)\s*",lines[number-1])
-        require(fields is not None and "/"+fields[3].lstrip("/")==target,side+" listing destination differs")
-        size=int(fields[2],16)
+            require(row is None and number is None and line["literal"] is None, side+" listing contradicts the claimed absence")
+            require(measurement["basis"]=="no regular payload" and measurement["bytes"]==0
+                    and measurement["source"] is None and measurement["sha256"] is None, side+" absence has unexpected measurement data")
+            return 0,complete
+        require(row is not None and row[0]==number,side+" listing destination differs")
+        _, offset, size = row
         require(kind=="listed" and measurement["basis"]=="listed entry" and measurement["sha256"] is None
-                and measurement["bytes"]==size and measurement["source"]==f"offset 0x{int(fields[1],16):x}",side+" listing quantity differs")
+                and measurement["bytes"]==size and measurement["source"]==f"offset 0x{offset:x}",side+" listing quantity differs")
         return size,True
     records,complete=build_inventory(text)
     rec=records.get(target)

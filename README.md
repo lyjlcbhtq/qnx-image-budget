@@ -13,7 +13,7 @@ python tools/verify_trace.py examples/map-trace.json examples/r17.build examples
 node cli.mjs build examples/r17.build examples/r18.build --root examples/payloads --trace /usr/share/lineboard/map.pgm
 ```
 
-The Python result is `65551 -> 102415 bytes, delta +36864 bytes`. It checks input document identity using the UTF-8 encoding of the decoded text, including its original line endings, then looks up each cited line and hashes the measured file again. It independently handles explicit absolute target declarations, simple search paths and default named dumpifs rows. It returns 1 when evidence differs and 3 for a partial or unsupported verification. A complete result returns zero.
+The Python result is `65551 -> 102415 bytes, delta +36864 bytes`. It checks input document identity using the UTF-8 encoding of the decoded text, including its original line endings, then looks up each cited line and hashes the measured file again. It independently handles explicit absolute target declarations, simple search paths and default named dumpifs rows, including a cleanly added or removed destination. It returns 1 when evidence differs and 3 for a partial or unsupported verification. A complete result returns zero.
 
 ## Run the browser
 

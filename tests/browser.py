@@ -60,7 +60,7 @@ def desktop(browser, url, folder, scratch):
     expect(page.locator("#amount")).to_have_text("204.1 KiB")
     expect(page.locator("#detail")).to_contain_text("102,415 B")
     assert page.locator("#bar-after").bounding_box()["width"] > page.locator("#bar-before").bounding_box()["width"]
-    assert all(urlsplit(item).hostname == "127.0.0.1" for item in outgoing)
+    assert all(urlsplit(item).netloc == urlsplit(url).netloc for item in outgoing if urlsplit(item).scheme in {"http", "https"})
     capture(page, folder, "01-candidate.png")
     outgoing.clear()
     page.locator("#inspect").click()
@@ -227,10 +227,13 @@ def cover(browser, url, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--screenshots", type=Path)
-    folder = parser.parse_args().screenshots
+    parser.add_argument("--url", help="Run the same workflow against a published copy of this workbench")
+    args = parser.parse_args()
+    folder = args.screenshots
     if folder:
         folder.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory() as scratch, server() as url, sync_playwright() as runner:
+    with TemporaryDirectory() as scratch, server() as local_url, sync_playwright() as runner:
+        url = args.url or local_url
         browser = runner.chromium.launch(channel="chrome", headless=True)
         try:
             desktop(browser, url, folder, Path(scratch))

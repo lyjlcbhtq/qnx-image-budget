@@ -1,6 +1,7 @@
 import copy
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -75,6 +76,32 @@ class TraceVerification(unittest.TestCase):
             t["nodes"][index][key]=value
             with self.assertRaises(ValueError):
                 self.check(t)
+
+    def check_listings(self, first, second):
+        with tempfile.TemporaryDirectory() as scratch:
+            left, right = (Path(scratch)/name for name in ("before.txt", "after.txt"))
+            left.write_text(first, encoding="utf-16")
+            right.write_text(second, encoding="utf-8")
+            proof = subprocess.check_output(
+                ["node", str(ROOT/"cli.mjs"), "listing", str(left), str(right), "--trace", "/maps/legend"],
+                encoding="utf-8",
+            )
+            return verify(json.loads(proof), left, right)
+
+    def test_listing_added_or_removed_destination(self):
+        base = "Offset Size Name\n---- --- Root-dirent\n08 0c ./common\n"
+        updated = base + "14 1a //maps/./legend\n"
+        self.assertEqual(self.check_listings(base, updated), (0, 26, 26, True))
+        self.assertEqual(self.check_listings(updated, base), (26, 0, -26, True))
+
+    def test_listing_unreadable_row_preserves_unknown(self):
+        base = "Offset Size Name\n08 0c common\n"
+        updated = base + "14 1a /maps/legend\n"
+        self.assertEqual(self.check_listings(base+"unreadable row\n", updated), (None, 26, None, False))
+
+    def test_listing_empty_inventory_preserves_unknown(self):
+        base = "Offset Size Name\n---- --- Root-dirent\n"
+        self.assertEqual(self.check_listings(base, base+"14 1a /maps/legend\n"), (None, 26, None, False))
 
 
 if __name__=="__main__":

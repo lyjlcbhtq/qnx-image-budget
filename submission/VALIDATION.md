@@ -29,3 +29,9 @@ The optional reference check needs network access to the official QNX documentat
 ## Measurement boundary
 
 The project was run and captured on its intended Windows host. The original buildfiles represent data-only QNX 8 image inputs. No proprietary QNX SDK, target board or QEMU instance was used to compile or boot them. The codelab includes examples for users with a valid licensed installation of mkifs and dumpifs. For the named-entry parser, the official documentation example supplies the independently verified vendor output.
+
+## Published copy, December 11
+
+The original Pages release omitted the graph renderer and its stylesheet. A new anonymous browser session on the published revision e7fc689 loaded both, selected the candidate buildfile line and displayed its original declaration. A separate Windows Chrome run passed the desktop and mobile workflows, both file imports, the exact +36,864-byte delta, the JSON export and the offline-file privacy check. Pass `--url https://lyjlcbhtq.github.io/qnx-image-budget/` to `tests/browser.py` to repeat this check. [Public evidence graph](public-evidence-graph.jpg)
+
+Independent receipt verification now also recognizes an added or removed destination in a complete default dumpifs listing. A malformed or empty inventory preserves the unknown state. The fixture exchanges a UTF-16 list with a UTF-8 list and verifies +26 and −26 bytes. The Python suite passes 11 tests. The official QNX reference still gives eight named entries and 388,596 bytes.
