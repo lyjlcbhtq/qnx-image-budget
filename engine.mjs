@@ -70,11 +70,16 @@ function issue(snapshot, line, text, blocking = true) {
 }
 
 function add(snapshot, seen, item) {
-  if (seen.has(item.target)) {
+  const previous = seen.get(item.target);
+  if (previous) {
+    const lines = previous.conflictingLines ?? [previous.line];
+    lines.push(item.line);
+    Object.assign(previous, {kind:"unresolved", source:null, sha:null, bytes:null, conflictingLines:lines,
+      note:`Conflicting declarations for this destination on lines ${lines.join(", ")}.`});
     issue(snapshot, item.line, `Repeated destination ${item.target}; its final contents are ambiguous.`);
     return;
   }
-  seen.add(item.target);
+  seen.set(item.target, item);
   snapshot.entries.push(item);
 }
 
@@ -128,7 +133,7 @@ export async function analyzeBuildfile(text, resolver) {
   if (encoder.encode(text).length > 4 * 1024 * 1024) throw new Error("Buildfile exceeds the 4 MiB review limit.");
   const lines = text.replace(/^\uFEFF/u, "").split(/\r\n|\n|\r/u);
   const snapshot = empty("build");
-  const seen = new Set();
+  const seen = new Map();
   let defaults = {};
   const bootable = lines.some(line => /^\s*\[[^\]]*\bvirtual=/u.test(withoutComment(line)));
   for (let i = 0; i < lines.length; i++) {
@@ -197,7 +202,7 @@ const structural = /^(?:\*\.boot|startup\.\*|Image-directory|Root-dirent|(?:Star
 export function analyzeListing(text) {
   if (encoder.encode(text).length > 16*1024*1024) throw new Error("Listing exceeds the 16 MiB review limit.");
   const snapshot = empty("listing");
-  const seen = new Set();
+  const seen = new Map();
   const lines = text.replace(/^\uFEFF/u, "").split(/\r\n|\n|\r/u);
   let header = false;
   for (const [index, value] of lines.entries()) {
@@ -233,6 +238,7 @@ export async function inspectInput(mode,text,name,resolve) {
 }
 
 function change(left, right) {
+  if (left?.conflictingLines || right?.conflictingLines) return "Unverified";
   if (!left) return "Added";
   if (!right) return "Removed";
   if (left.kind !== right.kind) return "Type changed";

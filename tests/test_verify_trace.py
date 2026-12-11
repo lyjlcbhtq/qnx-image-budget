@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
-from verify_trace import verify
+from verify_trace import build_inventory, listing_inventory, verify
 
 
 class TraceVerification(unittest.TestCase):
@@ -102,6 +102,20 @@ class TraceVerification(unittest.TestCase):
     def test_listing_empty_inventory_preserves_unknown(self):
         base = "Offset Size Name\n---- --- Root-dirent\n"
         self.assertEqual(self.check_listings(base, base+"14 1a /maps/legend\n"), (None, 26, None, False))
+
+    def test_repeated_target_is_unknown_even_when_the_first_row_can_be_read(self):
+        before = "Offset Size Name\n10 10 /maps/legend\n"
+        after = "Offset Size Name\n10 18 /maps/legend\n28 28 //maps/./legend\n80 20 /unique\n"
+        self.assertEqual(self.check_listings(before, after),(16,None,None,False))
+        self.assertEqual(self.check_listings(after, before),(None,16,None,False))
+        rows,complete=listing_inventory(after.splitlines())
+        self.assertFalse(complete)
+        self.assertIsNone(rows["/maps/legend"])
+        self.assertEqual(rows["/unique"],(4,128,32))
+        records,complete=build_inventory("[search=.]\n/maps/legend=a\n//maps/./legend=b\n/unique=z")
+        self.assertFalse(complete)
+        self.assertIsNone(records["/maps/legend"])
+        self.assertEqual(records["/unique"]["source"],"z")
 
 
 if __name__=="__main__":

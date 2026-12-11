@@ -35,3 +35,9 @@ The project was run and captured on its intended Windows host. The original buil
 The original Pages release omitted the graph renderer and its stylesheet. A new anonymous browser session on the published revision e7fc689 loaded both, selected the candidate buildfile line and displayed its original declaration. A separate Windows Chrome run passed the desktop and mobile workflows, both file imports, the exact +36,864-byte delta, the JSON export and the offline-file privacy check. Pass `--url https://lyjlcbhtq.github.io/qnx-image-budget/` to `tests/browser.py` to repeat this check. [Public evidence graph](public-evidence-graph.jpg)
 
 Independent receipt verification now also recognizes an added or removed destination in a complete default dumpifs listing. A malformed or empty inventory preserves the unknown state. The fixture exchanges a UTF-16 list with a UTF-8 list and verifies +26 and −26 bytes. The Python suite passes 11 tests. The official QNX reference still gives eight named entries and 388,596 bytes.
+
+## December 12 · Conflicting destinations
+
+A candidate listing named `/map.dat` twice with sizes of 24 and 40 bytes. An earlier release used its first occurrence to report growth of eight bytes, and the Python verifier accepted that trace. The workbench now marks the destination unverified and its size change unmeasured. The independent verifier rejects the old receipt. A separate, unambiguous `/manual.dat` still shows its measured one-byte increase. File lengths supplied for an entire image remain independently measurable. The real QNX documentation example still totals 388,596 bytes across eight named entries.
+
+The integrated release passed 38 JavaScript and 12 Python tests. In a real browser, importing both synthetic listings showed both outcomes in the same comparison. Selecting the ambiguous item also marked its delta node unmeasured. [Browser evidence](duplicate-destination-dec12.png)

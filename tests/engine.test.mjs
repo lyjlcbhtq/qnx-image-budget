@@ -16,6 +16,37 @@ const listing=(rows)=>"  Offset Size Name\n"+rows;
 const file=(text,elf=false)=>({kind:"file",bytes:Buffer.byteLength(text),sha:createHash("sha256").update(text).digest("hex"),elf});
 const lookup=(obj)=>async key=>Object.hasOwn(obj,key)?obj[key]:null;
 
+test("repeated destinations withhold only their own measurements in both directions",async ()=>{
+  const baseline=analyzeListing(listing("0 10 /map.dat\n100 20 /manual.dat"));
+  const ambiguous=analyzeListing(listing("0 18 /map.dat\n18 28 ./map.dat\n40 1 /map.dat\n100 21 /manual.dat"));
+  for (const [before,after,side] of [[baseline,ambiguous,"after"],[ambiguous,baseline,"before"]]) {
+    const report=compare(before,after);
+    const map=report.rows.find(row=>row.target==="/map.dat");
+    assert.deepEqual(map[side].conflictingLines,[2,3,4]);
+    assert.equal(map.delta,null);
+    assert.equal(map.change,"Unverified");
+    assert.equal(report[side+"Listed"],33);
+    assert.equal(report.rows.find(row=>row.target==="/manual.dat").delta,side==="after"?1:-1);
+    assert.equal(evidenceTrace(report,"/map.dat").nodes.at(-1).support,"unknown");
+    const physical=compare(before,after,4000,{before:3250,after:4020});
+    assert.equal(physical.status,"Over budget");
+    assert.equal(physical.deltaCovered,true);
+    assert.equal(physical.delta,770);
+    assert.equal(evidenceTrace(physical,"/map.dat").nodes.at(-1).deltaBytes,null);
+  }
+  const read=lookup({small:file("123"),large:file("45678")});
+  const base=await analyzeBuildfile("[search=.]\n/map=small\n/guide=small",read);
+  const revis=await analyzeBuildfile("[search=.]\n/map=small\n//./map=large\n/guide=small",read);
+  const result=compare(base,revis);
+  assert.equal(result.status,"Incomplete");
+  assert.equal(result.afterTotal,3);
+  assert.equal(result.duplicates.length,0);
+  const proof=evidenceTrace(result,"/map");
+  assert.equal(proof.nodes.find(step=>step.id==="after-file").sha256,null);
+  assert.equal(proof.nodes.at(-1).deltaBytes,null);
+  assert.equal(evidenceTrace(result,"/guide").nodes.at(-1).deltaBytes,0);
+});
+
 test("shipped example index matches each actual file length, SHA and buildfile text",async ()=>{
   const read=await folderReader(join(root,"examples","payloads"));
   for(const [name,saved] of Object.entries(inventory)) assert.deepEqual(await read(name),saved);

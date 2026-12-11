@@ -77,7 +77,16 @@ def build_inventory(text):
         except (ValueError, IndexError):
             complete=False
             continue
-        if not dest.startswith("/") or any(x in dest for x in ("$","*","?","..")) or dest in records:
+        if not dest.startswith("/") or any(x in dest for x in ("$","*","?","..")):
+            complete=False
+            continue
+        parts=[part for part in dest.split("/") if part and part!="."]
+        if not parts:
+            complete=False
+            continue
+        dest="/"+"/".join(parts)
+        if dest in records:
+            records[dest]=None
             complete=False
             continue
         records[dest]={"line":number,"source":source,"options":{**scope,**attrs}}
@@ -125,7 +134,11 @@ def listing_inventory(lines):
             complete = False
             continue
         path = "/" + "/".join(parts)
-        if path in found or max(int(offset, 16), int(size, 16)) > 2**53-1:
+        if max(int(offset, 16), int(size, 16)) > 2**53-1:
+            complete = False
+            continue
+        if path in found:
+            found[path] = None
             complete = False
             continue
         found[path] = (number, int(offset, 16), int(size, 16))
@@ -153,6 +166,7 @@ def verify_side(mode,target,nodes,side,document,root):
     if mode=="listing":
         rows, complete = listing_inventory(lines)
         row = rows.get(target)
+        require(target not in rows or row is not None,side+" listing contains repeated declarations for this destination")
         if kind=="absent":
             require(row is None and number is None and line["literal"] is None, side+" listing contradicts the claimed absence")
             require(measurement["basis"]=="no regular payload" and measurement["bytes"]==0
@@ -165,6 +179,7 @@ def verify_side(mode,target,nodes,side,document,root):
         return size,True
     records,complete=build_inventory(text)
     rec=records.get(target)
+    require(target not in records or rec is not None,side+" buildfile contains repeated declarations for this destination")
     if kind=="absent":
         require(number is None and rec is None and measurement["bytes"]==0,side+" claimed absence contradicts its source")
         return 0,complete
