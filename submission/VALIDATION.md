@@ -40,4 +40,6 @@ Independent receipt verification now also recognizes an added or removed destina
 
 A candidate listing named `/map.dat` twice with sizes of 24 and 40 bytes. An earlier release used its first occurrence to report growth of eight bytes, and the Python verifier accepted that trace. The workbench now marks the destination unverified and its size change unmeasured. The independent verifier rejects the old receipt. A separate, unambiguous `/manual.dat` still shows its measured one-byte increase. File lengths supplied for an entire image remain independently measurable. The real QNX documentation example still totals 388,596 bytes across eight named entries.
 
-The integrated release passed 38 JavaScript and 12 Python tests. In a real browser, importing both synthetic listings showed both outcomes in the same comparison. Selecting the ambiguous item also marked its delta node unmeasured. [Browser evidence](duplicate-destination-dec12.png)
+The integrated release passed 38 JavaScript and 12 Python tests. In a real browser, importing both synthetic listings showed both outcomes in the same comparison. Selecting the ambiguous item also marked its delta node unmeasured. [Browser evidence](duplicate-destination-dec12.jpg)
+
+The public site served the same behavior after deployment. Selecting the repeated destination returned an unmeasured change, while the distinct manual showed +1 B. [Public workbench screenshot](public-duplicate-dec12.png)
