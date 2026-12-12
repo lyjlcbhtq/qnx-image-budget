@@ -25,6 +25,36 @@ class TraceVerification(unittest.TestCase):
     def test_authentic(self):
         self.assertEqual(self.check(self.trace),(65551,102415,36864,True))
 
+    def test_direct_relative_sources_keep_the_same_identity_as_the_producer(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            before_root, after_root = folder / "old", folder / "new"
+            before, after = folder / "old.build", folder / "new.build"
+            for root, payload in [(before_root, b"abc"), (after_root, b"abcde")]:
+                (root / "bin").mkdir(parents=True)
+                (root / "app").write_bytes(payload)
+                (root / "bin" / "app").write_bytes(payload)
+            for spelling, resolved in [("./app", "app"), ("bin/./app", "bin/app"),
+                                       ("./bin//app", "bin/app")]:
+                with self.subTest(spelling=spelling):
+                    declaration = f"/bin/tool={spelling}"
+                    before.write_text(declaration + "\n", encoding="utf-8")
+                    after.write_text(declaration + "\n", encoding="utf-8")
+                    output = subprocess.check_output([
+                        "node", str(ROOT / "cli.mjs"), "build", str(before), str(after),
+                        "--root", str(before_root), "--after-root", str(after_root),
+                        "--trace", "/bin/tool",
+                    ], encoding="utf-8")
+                    proof = json.loads(output)
+                    self.assertEqual(proof["nodes"][0]["literal"], declaration)
+                    self.assertEqual(proof["nodes"][2]["source"], resolved)
+                    self.assertEqual(verify(proof, before, after, before_root, after_root),
+                                     (3, 5, 2, True))
+                    # A different file with identical contents cannot replace the cited path.
+                    proof["nodes"][2]["source"] = "bin/app" if resolved == "app" else "app"
+                    with self.assertRaisesRegex(ValueError, "resolved host path differs"):
+                        verify(proof, before, after, before_root, after_root)
+
     def test_modified_cited_line(self):
         self.trace["nodes"][3]["literal"]="/different=file"
         with self.assertRaisesRegex(ValueError,"cited source line"):

@@ -43,3 +43,11 @@ A candidate listing named `/map.dat` twice with sizes of 24 and 40 bytes. An ear
 The integrated release passed 38 JavaScript and 12 Python tests. In a real browser, importing both synthetic listings showed both outcomes in the same comparison. Selecting the ambiguous item also marked its delta node unmeasured. [Browser evidence](duplicate-destination-dec12.jpg)
 
 The public site served the same behavior after deployment. Selecting the repeated destination returned an unmeasured change, while the distinct manual showed +1 B. [Public workbench screenshot](public-duplicate-dec12.png)
+
+## December 12 · Independent verification of relative source paths
+
+A buildfile that declared `/bin/app=./app` produced a valid three-byte receipt, but the Python verifier rejected it because it compared the literal `./app` with the producer's resolved path `app`. The verifier now normalizes the spelling of the relative path after applying its existing path restrictions. The raw declaration remains available as the cited evidence.
+
+A regression creates real payload files under separate baseline and candidate roots, exports a CLI trace, and verifies three path spellings including `./app` and `bin/./app`. Each yields 3 → 5 bytes. Substituting a different path to identical bytes still fails. A separate command-line check paired a UTF-16 baseline with a UTF-8 candidate. The verifier accepted the two-byte increase and rejected a same-length modification. The budget gate returned 0 at a limit of five bytes and 2 at four. All 38 JavaScript tests and 13 Python tests passed locally.
+
+The in-app browser then read two real files through the normal import form with a shared payload directory. The baseline mapped /bin/app to ./old-app (3 bytes). The candidate mapped it to ./new-app (5 bytes). The browser showed +2 B. Its downloaded 2,570-byte Save trace document passed this Python verifier using the original files. [Browser result](relative-path-browser.jpg)

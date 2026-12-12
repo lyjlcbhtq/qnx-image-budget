@@ -98,7 +98,9 @@ def resolved_source(root, record):
     if not root or source.startswith("/") or re.search(r"[\\:$*?]",source) or ".." in PurePosixPath(source).parts:
         return None
     search=record["options"].get("search")
-    candidates=[source] if "/" in source else []
+    # The source line keeps its spelling. The trace identifies the measured
+    # file by its normalized path relative to the selected payload root.
+    candidates=[str(PurePosixPath(source))] if "/" in source else []
     if search is not None:
         for directory in re.split(r"[:;]",str(search).replace("${PFS}",":")):
             if not directory or re.search(r"[\\:$*?]",directory) or directory.startswith("/") or ".." in PurePosixPath(directory).parts:
