@@ -15,6 +15,8 @@ node cli.mjs build examples/r17.build examples/r18.build --root examples/payload
 
 The Python result is `65551 -> 102415 bytes, delta +36864 bytes`. It checks input document identity using the UTF-8 encoding of the decoded text, including its original line endings, then looks up each cited line and hashes the measured file again. It independently handles explicit absolute target declarations, simple search paths and default named dumpifs rows, including a cleanly added or removed destination. It returns 1 when evidence differs and 3 for a partial or unsupported verification. A complete result returns zero.
 
+An unreadable row prevents a listing from proving absence. Compare the [partial listing](examples/listing-partial.txt) with the [readable listing](examples/listing-readable.txt) in either order. The offset for `/maps/legend` is unavailable in one listing, so its change is **Unverified** and the byte delta is **Unmeasured**. The common entry still has a measured delta of zero. The independent checker returns 3 for the partial trace and rejects a contradictory Added or Removed label.
+
 If a listing declares the same destination twice, its per-destination byte change stays unmeasured. Other uniquely identified destinations and any measured whole-image length remain available. [Worked example](submission/VALIDATION.md)
 
 ## Run the browser

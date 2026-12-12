@@ -129,6 +129,25 @@ class TraceVerification(unittest.TestCase):
         updated = base + "14 1a /maps/legend\n"
         self.assertEqual(self.check_listings(base+"unreadable row\n", updated), (None, 26, None, False))
 
+    def test_listing_unknown_is_never_an_addition_or_removal(self):
+        partial = ROOT / "examples/listing-partial.txt"
+        readable = ROOT / "examples/listing-readable.txt"
+        for left, right, expected, false_change in (
+            (partial, readable, (None, 26, None, False), "Added"),
+            (readable, partial, (26, None, None, False), "Removed"),
+        ):
+            with self.subTest(first=left.name):
+                output = subprocess.check_output([
+                    "node", str(ROOT / "cli.mjs"), "listing", str(left), str(right),
+                    "--trace", "/maps/legend",
+                ], encoding="utf-8")
+                trace = json.loads(output)
+                self.assertEqual(trace["nodes"][-1]["change"], "Unverified")
+                self.assertEqual(verify(trace, left, right), expected)
+                trace["nodes"][-1]["change"] = false_change
+                with self.assertRaisesRegex(ValueError, "classification"):
+                    verify(trace, left, right)
+
     def test_listing_empty_inventory_preserves_unknown(self):
         base = "Offset Size Name\n---- --- Root-dirent\n"
         self.assertEqual(self.check_listings(base, base+"14 1a /maps/legend\n"), (None, 26, None, False))

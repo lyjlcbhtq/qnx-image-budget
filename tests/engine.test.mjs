@@ -209,6 +209,36 @@ test("missing destinations in partial inventories produce unknown rather than cl
   const b=await analyze("[+include] other.build"),a=await analyze("[search=.]\n/x=stops.csv");
   const t=evidenceTrace(compare(b,a),"/x");assert.equal(t.nodes[1].kind,"unknown");assert.equal(t.nodes[2].bytes,null);
   assert.equal(t.nodes[6].deltaBytes,null);assert.throws(()=>evidenceTrace(compare(b,a),"/not-present"));
+  assert.equal(t.nodes[6].change,"Unverified");
+  assert.equal(compare(a,b).rows.find(row=>row.target==="/x").change,"Unverified");
+});
+test("a missing destination in an incomplete listing cannot prove an addition or removal",async ()=>{
+  const [partial,readable]=await Promise.all(["listing-partial.txt","listing-readable.txt"].map(async name=>
+    inspectInput("listing",await readFile(join(root,"examples",name),"utf8"),name)));
+  for(const [left,right,side] of [[partial,readable,"before"],[readable,partial,"after"]]){
+    for(const images of [null,{before:300,after:325}]){
+      const report=compare(left,right,500,images);
+      const row=report.rows.find(r=>r.target==="/maps/legend");
+      assert.equal(row.change,"Unverified");
+      assert.equal(row.delta,null);
+      const trace=evidenceTrace(report,row.target);
+      assert.equal(trace.nodes.find(n=>n.id===side+"-target").kind,"unknown");
+      assert.equal(trace.nodes.at(-1).change,"Unverified");
+      assert.equal(trace.nodes.at(-1).support,"unknown");
+      assert.equal(report.rows.find(r=>r.target==="/common").delta,0);
+      if(images){assert.equal(report.delta,25);assert.equal(report.deltaCovered,true);}
+    }
+  }
+});
+test("a complete listing proves genuine additions and removals, including empty files",()=>{
+  const base=analyzeListing(listing("0 a /common"));
+  const extra=analyzeListing(listing("0 a /common\na 0 /empty"));
+  for(const [left,right,change] of [[base,extra,"Added"],[extra,base,"Removed"]]){
+    const diff=evidenceTrace(compare(left,right),"/empty").nodes.at(-1);
+    assert.equal(diff.change,change);
+    assert.equal(diff.deltaBytes,0);
+    assert.equal(diff.support,"cited");
+  }
 });
 test("listing trace cites raw hexadecimal row and stays distinct from outer image length",async ()=>{
   const [b,a]=await Promise.all([inspectInput("listing",listing("00 0a /a"),"one.txt"),inspectInput("listing",listing("10 0c /a"),"two.txt")]);

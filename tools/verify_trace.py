@@ -170,6 +170,7 @@ def verify_side(mode,target,nodes,side,document,root):
         row = rows.get(target)
         require(target not in rows or row is not None,side+" listing contains repeated declarations for this destination")
         if kind=="absent":
+            require(complete, side+" incomplete listing cannot establish absence")
             require(row is None and number is None and line["literal"] is None, side+" listing contradicts the claimed absence")
             require(measurement["basis"]=="no regular payload" and measurement["bytes"]==0
                     and measurement["source"] is None and measurement["sha256"] is None, side+" absence has unexpected measurement data")
@@ -226,6 +227,19 @@ def verify(trace,before,after,root=None,after_root=None):
     result=nodes["difference"]
     require(result["role"]=="difference" and result["side"]=="both" and result["support"]==("unknown" if delta is None else "cited"),"Delta node type differs")
     require((b,a,delta)==(result["baselineBytes"],result["candidateBytes"],result["deltaBytes"]),"Saved delta arithmetic differs")
+    before_kind, after_kind = nodes["before-target"]["kind"], nodes["after-target"]["kind"]
+    if trace["mode"] == "listing":
+        if delta is None:
+            change = "Unverified"
+        elif before_kind == "absent":
+            change = "Added"
+        elif after_kind == "absent":
+            change = "Removed"
+        else:
+            change = "Resized" if delta else "Same listed size"
+        require(result["change"] == change, "Listing change classification differs")
+    elif "unknown" in (before_kind, after_kind):
+        require(result["change"] == "Unverified", "Unknown destination classification differs")
     return b,a,delta,b_complete and a_complete
 
 

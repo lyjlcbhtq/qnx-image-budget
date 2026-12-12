@@ -284,9 +284,12 @@ export function compare(before, after, budget = 163840, images = null) {
   const targets = new Set([...previous.keys(),...next.keys()]);
   const rows = [...targets].map(target => {
     const left = previous.get(target) ?? null, right = next.get(target) ?? null;
-    const unresolved = [left,right].some(entry=>entry && ["generated","unresolved"].includes(entry.kind)) ||
-      (!left && !before.covered) || (!right && !after.covered);
-    return {target, before:left, after:right, change:change(left,right), delta:unresolved ? null : (right?.bytes ?? 0)-(left?.bytes ?? 0)};
+    // An unreadable row can hide a destination. Only a complete inventory
+    // establishes its absence, even when whole image lengths are supplied.
+    const unknownPresence = (!left && !before.covered) || (!right && !after.covered);
+    const unresolved = unknownPresence || [left,right].some(entry=>entry && ["generated","unresolved"].includes(entry.kind));
+    return {target, before:left, after:right, change:unknownPresence ? "Unverified" : change(left,right),
+      delta:unresolved ? null : (right?.bytes ?? 0)-(left?.bytes ?? 0)};
   }).sort((a,b)=>Math.abs(b.delta ?? 0)-Math.abs(a.delta ?? 0) || a.target.localeCompare(b.target,"en"));
   const beforeListed = measured(before), afterListed = measured(after);
   const left = images?.before ?? beforeListed, right = images?.after ?? afterListed;

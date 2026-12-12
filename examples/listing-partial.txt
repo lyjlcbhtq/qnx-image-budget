@@ -1,0 +1,3 @@
+Offset Size Name
+08 0c /common
+---- 1a /maps/legend
